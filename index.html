@@ -1494,7 +1494,7 @@ html:is([data-tl-appearance="forest"],[data-tl-appearance="linen"]) .btn.primary
 html[data-tl-appearance="forest"] .btn.primary,html[data-tl-appearance="forest"] .ux-hero .btn.primary,html[data-tl-appearance="forest"] .hero .btn.primary{background:#5F744B;border-color:#5F744B;color:#F4F1E8}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.4'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.5'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
