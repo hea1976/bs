@@ -1458,9 +1458,9 @@ html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[da
 .history-editor .hist-edit-entry[data-chain][open]>summary::after{color:var(--ex)}
 
 /* Klockor som fastnar överst vid scroll (0.15.31): träningstid och återhämtning. */
-.main>.ux-sticky-clock{position:sticky;top:env(safe-area-inset-top);z-index:15;background:var(--bg);padding:4px 0;margin:-8px 0 -4px}
+.main>.ux-sticky-clock{position:sticky;top:calc(env(safe-area-inset-top) + var(--vv-top,0px));z-index:15;background:var(--bg);padding:4px 0;margin:-8px 0 -4px}
 .ux-exercises .card[data-entry].ux-exercise{overflow:clip}
-.ux-exercise .ux-rest{position:sticky;top:calc(env(safe-area-inset-top) + var(--sticky-clock-h,0px));z-index:14;background:var(--card)}
+.ux-exercise .ux-rest{position:sticky;top:calc(env(safe-area-inset-top) + var(--vv-top,0px) + var(--sticky-clock-h,0px));z-index:14;background:var(--card)}
 /* Ordmärke (0.16.3): två rader som Matts original. BEAUTIFUL tunn i textfärg, STRENGTH fet i dämpad textfärg (originalets mörkgrå skulle inte nå kontrastkravet). */
 .header .brand{line-height:0}
 .header .brand svg{display:block;height:50px;width:auto;overflow:visible}
@@ -1501,7 +1501,7 @@ html[data-tl-appearance="forest"] .bs-chain-row[data-chain="flexion"] .bs-chain-
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 34%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.9'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.10'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -5283,6 +5283,9 @@ document.addEventListener('pointerdown',e=>{const el=e.target instanceof Element
 // Keep the focused field visible above the on-screen keyboard: scroll after focus and again when the viewport shrinks (keyboard animation).
 const tlRevealField=()=>{const t=document.activeElement;if(t instanceof HTMLInputElement&&t.closest('#root,body')&&t.getClientRects().length&&!['checkbox','radio','button','submit','range','file'].includes(t.type))t.scrollIntoView({block:'center',behavior:'auto'});};
 document.addEventListener('focusin',e=>{tlEnterHint(e.target);if(e.target instanceof HTMLInputElement)[60,250,500].forEach(ms=>setTimeout(tlRevealField,ms));});
+// När tangentbordet är öppet panoreras den synliga vyn nedåt i förhållande till sidan; de klistrade klockorna följer med via --vv-top.
+const tlSyncVvTop=()=>{try{const v=window.visualViewport;document.documentElement.style.setProperty('--vv-top',(v?Math.max(0,Math.round(v.offsetTop)):0)+'px');}catch(_){}};
+window.visualViewport?.addEventListener('resize',tlSyncVvTop);window.visualViewport?.addEventListener('scroll',tlSyncVvTop);tlSyncVvTop();
 window.visualViewport?.addEventListener('resize',tlRevealField);
 window.addEventListener('resize',tlRevealField);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.isComposing&&t instanceof HTMLInputElement&&!['checkbox','radio','button','submit','range','file'].includes(t.type)){e.preventDefault();t.blur();}});
