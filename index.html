@@ -1501,7 +1501,7 @@ html[data-tl-appearance="forest"] .bs-chain-row[data-chain="flexion"] .bs-chain-
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 34%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.10'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.11'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -1625,7 +1625,10 @@ function tlValidVariantStamp(entry){
  return true;
 }
 const TL_SETTINGS_KEY='tension_log_bs10_settings_v1';
-const TL_DEFAULT_SETTINGS=Object.freeze({language:'sv',region:'SE',massUnit:'kg',lengthUnit:'cm',bodyModel:'male',appearance:'jeran-dark',upperFirst:'a',lowerFirst:'b',coreFirst:'a',weeklyGoal:'0'});
+// Förvalda inställningar vid första start följer enhetens språk: svensk enhet ger svenska, allt annat engelska (en-US ger även amerikanskt datum, tid och veckostart).
+const TL_DEVICE_LOCALE=(()=>{try{return String((navigator.languages&&navigator.languages[0])||navigator.language||'');}catch(_){return '';}})();
+const TL_DEVICE_SV=/^sv(-|_|$)/i.test(TL_DEVICE_LOCALE);
+const TL_DEFAULT_SETTINGS=Object.freeze({language:TL_DEVICE_SV?'sv':'en',region:/^en[-_]US$/i.test(TL_DEVICE_LOCALE)?'US':'SE',massUnit:'kg',lengthUnit:'cm',bodyModel:'male',appearance:'jeran-dark',upperFirst:'a',lowerFirst:'b',coreFirst:'a',weeklyGoal:'0'});
 const TL_CHOICES=Object.freeze({language:['sv','en'],region:['SE','US'],massUnit:['kg','lb'],lengthUnit:['cm','in'],bodyModel:['male','female'],appearance:['dark','light','jeran-dark','jeran-light','forest','linen'],upperFirst:['a','b'],lowerFirst:['a','b'],coreFirst:['a','b'],weeklyGoal:['0','1','2','3','4','5','6','7']});
 function tlValidSettings(o){return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(TL_CHOICES).every(k=>['lengthUnit','upperFirst','lowerFirst','coreFirst','weeklyGoal'].includes(k)&&o[k]===undefined||TL_CHOICES[k].includes(o[k]));} // Legacy backups can omit lengthUnit.
 function tlSettingsFrom(o){const out=Object.fromEntries(Object.keys(TL_CHOICES).map(k=>[k,TL_CHOICES[k].includes(o?.[k])?o[k]:TL_DEFAULT_SETTINGS[k]]));if(out.appearance==='dark')out.appearance='jeran-dark';if(out.appearance==='light')out.appearance='jeran-light';return out;}

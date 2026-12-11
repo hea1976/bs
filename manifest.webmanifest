@@ -1,8 +1,8 @@
 {
  "name": "Beautiful Strength",
  "short_name": "BS",
- "description": "Träningslogg för Beautiful Strength",
- "lang": "sv",
+ "description": "Training log for Beautiful Strength",
+ "lang": "en",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
