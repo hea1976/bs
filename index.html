@@ -1379,8 +1379,8 @@ html.tl-pointer-use select:focus-visible{outline:none}
 .tl-goal-seg.extra{opacity:.55}
 
 /* Kedjefärger i veckodiagrammet (0.15.1): en färg per kedja, validerade mot kortytan i båda lägena. */
-:root{--goal:#E0B040;--ch-push:#A693CC;--ch-pull:#8FA6C4;--ch-squat:#C9735C;--ch-extension:#A9B38A;--ch-flexion:#B98FA2;--ch-lateral:#7FB0A6}
-html[data-tl-appearance="jeran-light"]{--goal:#7A5C00;--ch-push:#5F4C80;--ch-pull:#5C7396;--ch-squat:#B0533C;--ch-extension:#6F7A4C;--ch-flexion:#8E5F78;--ch-lateral:#3F7D72}
+:root{--goal:#E0B040;--ch-push:#A389D6;--ch-pull:#86A5CD;--ch-squat:#DC6849;--ch-extension:#C088A1;--ch-flexion:#ADBA83;--ch-lateral:#76B9AB}
+html[data-tl-appearance="jeran-light"]{--goal:#7A5C00;--ch-push:#5E4785;--ch-pull:#57729B;--ch-squat:#BA4D32;--ch-extension:#925B78;--ch-flexion:#717E48;--ch-lateral:#3A8276}
 .bs-chain-row[data-chain="push"] .bs-chain-bar{background:var(--ch-push)}
 .bs-chain-row[data-chain="pull"] .bs-chain-bar{background:var(--ch-pull)}
 .bs-chain-row[data-chain="squat"] .bs-chain-bar{background:var(--ch-squat)}
@@ -1487,21 +1487,39 @@ html[data-tl-appearance="forest"] .tlm-panel{--tlm-hub-fill:#3A4132;--tlm-hub-ed
 html[data-tl-appearance="linen"] .tlm-panel{--tlm-active-fill:#CFDFBF;--tlm-active-stroke:#58713E;--tlm-active-text:#262F1C;--tlm-active-count:#4C6334;--tlm-active-glow:rgba(88,113,62,.24);--tlm-hub-fill:#CCD8BF;--tlm-hub-edge:#849770;--tlm-hub-label:#4D603A;--tlm-spoke-idle:#B6C1AB;--tlm-spoke-all:#8CA176;--tlm-spoke-active:#58713E;--tlm-spoke-glow:rgba(93,119,66,.35)}
 html[data-tl-appearance="forest"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23B3AD9F' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 html[data-tl-appearance="linen"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%235D5A4C' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-html[data-tl-appearance="linen"]{--goal:#7A5C00;--ch-push:#5F4C80;--ch-pull:#5C7396;--ch-squat:#B0533C;--ch-extension:#6F7A4C;--ch-flexion:#8E5F78;--ch-lateral:#3F7D72}
+html[data-tl-appearance="linen"]{--goal:#7A5C00;--ch-push:#5E4785;--ch-pull:#57729B;--ch-squat:#BA4D32;--ch-extension:#925B78;--ch-flexion:#717E48;--ch-lateral:#3A8276}
 html[data-tl-appearance="forest"]{--logo-hi:#AFC595;--logo-lo:#697D53}
 html[data-tl-appearance="linen"]{--logo-hi:#819E64;--logo-lo:#4E603B}
 html:is([data-tl-appearance="forest"],[data-tl-appearance="linen"]) .btn.primary,html:is([data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-hero .btn.primary,html:is([data-tl-appearance="forest"],[data-tl-appearance="linen"]) .hero .btn.primary{background:var(--lime);border-color:var(--lime);color:var(--limeInk)}
 html[data-tl-appearance="forest"] .btn.primary,html[data-tl-appearance="forest"] .ux-hero .btn.primary,html[data-tl-appearance="forest"] .hero .btn.primary{background:#5F744B;border-color:#5F744B;color:#F4F1E8}
 html[data-tl-appearance="forest"]{--ch-push:#A389D6;--ch-pull:#86A5CD;--ch-squat:#DC6849;--ch-extension:#C088A1;--ch-flexion:#ADBA83;--ch-lateral:#76B9AB}
+html[data-tl-appearance="jeran-dark"] .bs-chain-row[data-chain="push"] .bs-chain-track{background:color-mix(in srgb,var(--ch-push) 34%,var(--higher))}
+html[data-tl-appearance="jeran-dark"] .bs-chain-row[data-chain="pull"] .bs-chain-track{background:color-mix(in srgb,var(--ch-pull) 34%,var(--higher))}
+html[data-tl-appearance="jeran-dark"] .bs-chain-row[data-chain="squat"] .bs-chain-track{background:color-mix(in srgb,var(--ch-squat) 34%,var(--higher))}
+html[data-tl-appearance="jeran-dark"] .bs-chain-row[data-chain="extension"] .bs-chain-track{background:color-mix(in srgb,var(--ch-extension) 34%,var(--higher))}
+html[data-tl-appearance="jeran-dark"] .bs-chain-row[data-chain="flexion"] .bs-chain-track{background:color-mix(in srgb,var(--ch-flexion) 34%,var(--higher))}
+html[data-tl-appearance="jeran-dark"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 34%,var(--higher))}
+html[data-tl-appearance="jeran-light"] .bs-chain-row[data-chain="push"] .bs-chain-track{background:color-mix(in srgb,var(--ch-push) 26%,var(--higher))}
+html[data-tl-appearance="jeran-light"] .bs-chain-row[data-chain="pull"] .bs-chain-track{background:color-mix(in srgb,var(--ch-pull) 26%,var(--higher))}
+html[data-tl-appearance="jeran-light"] .bs-chain-row[data-chain="squat"] .bs-chain-track{background:color-mix(in srgb,var(--ch-squat) 26%,var(--higher))}
+html[data-tl-appearance="jeran-light"] .bs-chain-row[data-chain="extension"] .bs-chain-track{background:color-mix(in srgb,var(--ch-extension) 26%,var(--higher))}
+html[data-tl-appearance="jeran-light"] .bs-chain-row[data-chain="flexion"] .bs-chain-track{background:color-mix(in srgb,var(--ch-flexion) 26%,var(--higher))}
+html[data-tl-appearance="jeran-light"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="push"] .bs-chain-track{background:color-mix(in srgb,var(--ch-push) 34%,var(--higher))}
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="pull"] .bs-chain-track{background:color-mix(in srgb,var(--ch-pull) 34%,var(--higher))}
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="squat"] .bs-chain-track{background:color-mix(in srgb,var(--ch-squat) 34%,var(--higher))}
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="extension"] .bs-chain-track{background:color-mix(in srgb,var(--ch-extension) 34%,var(--higher))}
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="flexion"] .bs-chain-track{background:color-mix(in srgb,var(--ch-flexion) 34%,var(--higher))}
 html[data-tl-appearance="forest"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 34%,var(--higher))}
+html[data-tl-appearance="linen"] .bs-chain-row[data-chain="push"] .bs-chain-track{background:color-mix(in srgb,var(--ch-push) 26%,var(--higher))}
+html[data-tl-appearance="linen"] .bs-chain-row[data-chain="pull"] .bs-chain-track{background:color-mix(in srgb,var(--ch-pull) 26%,var(--higher))}
+html[data-tl-appearance="linen"] .bs-chain-row[data-chain="squat"] .bs-chain-track{background:color-mix(in srgb,var(--ch-squat) 26%,var(--higher))}
+html[data-tl-appearance="linen"] .bs-chain-row[data-chain="extension"] .bs-chain-track{background:color-mix(in srgb,var(--ch-extension) 26%,var(--higher))}
+html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-track{background:color-mix(in srgb,var(--ch-flexion) 26%,var(--higher))}
+html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.11'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.13'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
