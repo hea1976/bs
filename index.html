@@ -46,6 +46,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .tag.quiet{color:var(--muted);border-color:var(--line)}
 .label{display:block;color:var(--muted);font-size:12px;font-weight:800;margin-bottom:var(--space-2)}
 select,input[inputmode=numeric],input[type=text],textarea{width:100%;color:var(--ink);border:1px solid #526358;border-radius:var(--button-radius);min-height:var(--control-height);padding:var(--space-3);outline:none}
+input[inputmode=numeric],input[inputmode=decimal]{letter-spacing:.04em}
 select{appearance:auto}
 input[type=checkbox]{accent-color:var(--lime);width:19px;height:19px}
 textarea{resize:vertical}
@@ -1519,7 +1520,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.14'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.15'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
