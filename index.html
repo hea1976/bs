@@ -1320,8 +1320,6 @@ html.tl-pointer-use select:focus-visible{outline:none}
 .bs-backup-nudge{display:grid;gap:var(--space-3);margin:0 0 var(--space-4)}
 .bs-backup-nudge p{margin:0}
 .bs-backup-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.toast-undo{display:flex;align-items:center;gap:var(--space-4)}
-.toast-undo-btn{background:transparent;border:0;color:var(--lime);font:inherit;font-weight:800;min-height:40px;padding:0 var(--space-2);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .bs-order-help,.bs-catalog-help{margin:0 0 var(--space-3)}
 .bs-order-help .ux-order-info,.bs-catalog-help .lede{margin:0}
 
@@ -1530,7 +1528,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.23'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.25'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2333,7 +2331,6 @@ function tlGuardAction(action){
   return false;
  }
 }
-function toastUndo(text,onUndo){const old=document.querySelector('.toast');if(old)old.remove();const en=tlSettings.language==='en';const el=document.createElement('div');el.className='toast toast-undo';const span=document.createElement('span');span.textContent=text;const b=document.createElement('button');b.type='button';b.className='toast-undo-btn';b.textContent=en?'Undo':'Ångra';b.addEventListener('click',()=>{el.remove();clearTimeout(toastHandle);onUndo();});el.append(span,b);document.body.append(el);clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.remove(),5000)}
 function toast(t){const old=document.querySelector('.toast');if(old)old.remove();const el=document.createElement('div');el.className='toast';el.textContent=tlTranslateText(t);document.body.append(el);clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.remove(),3300)}
 function exFamily(id){return FAM[id]}
 function goal(f,unit){if(unit==='sec')return 'Tid – ingen fast sekundersgräns i boken';if(f.id==='BS-EX-017')return '3, 6 eller 9 reps · explosivt, ej till djup utmattning';return 'Vanligt arbetsmål: 8–15 reps enligt Matts beskrivning i podcasten. Beautiful Strength anger även ett bredare riktmärke på 8–20 reps.'}
@@ -2341,10 +2338,10 @@ function unitDefault(f){return ['BS-EX-022','BS-EX-025','BS-EX-026'].includes(f.
 function supportsExternalLoad(e){return !!e&&!!FAM[e.fid]}
 function unilateral(f){return ['BS-EX-009','BS-EX-016','BS-EX-023','BS-EX-024','BS-EX-025','TL-EX-003'].includes(f.id)}
 // Variantstyrd sidindelning (0.16.23): vissa varianter är ensidiga (eller ensidigt betonade) i en annars tvåsidig övning.
-// Lägg till nya fall här: fid → mönster för variantnamnet. Bara varianter som matchar loggas Vänster/Höger.
-const TL_SIDED_VARIANTS={'BS-EX-021':/^(Cross-ankle|Cross-knee|Single-leg)\b/,'BS-EX-018':/^Single-leg\b/};
-function tlCanBeSided(f){return !!f&&(unilateral(f)||!!TL_SIDED_VARIANTS[f.id])}
-function tlSided(fid,variant){const f=FAM[fid];if(!f)return false;if(unilateral(f))return true;const re=TL_SIDED_VARIANTS[fid];if(!re||variant===''||variant===null||variant===undefined)return false;const v=f.variants[Number(variant)];return !!(v&&re.test(v.name));}
+// Lägg till nya fall i tlSidedRules: fid → mönster för variantnamnet. Bara varianter som matchar loggas Vänster/Höger.
+function tlSidedRules(){return {'BS-EX-021':/^(Cross-ankle|Cross-knee|Single-leg)\b/,'BS-EX-018':/^Single-leg\b/};}
+function tlCanBeSided(f){return !!f&&(unilateral(f)||!!tlSidedRules()[f.id])}
+function tlSided(fid,variant){const f=FAM[fid];if(!f)return false;if(unilateral(f))return true;const re=tlSidedRules()[fid];if(!re||variant===''||variant===null||variant===undefined)return false;const v=f.variants[Number(variant)];return !!(v&&re.test(v.name));}
 // Start-side preferences affect PRESENTATION only. The canonical
 // set.a / set.b identities remain left / right across every session and backup.
 // Side Plank is classified as core, while hip abduction/adduction are lower body.
@@ -5391,8 +5388,10 @@ function tlSyncFavicon(){
   const uri=TL_FAVICON_URI_BY_THEME[tlSettings.appearance]||TL_FAVICON_URI_BY_THEME['jeran-dark'];
   if(el.getAttribute('href')!==uri)el.setAttribute('href',uri);
 }
+// Pågående utkast skapade före en regeländring får rätt sidindelning för sin variant (påverkar aldrig sparade pass).
+function tlSyncDraftSides(){const a=d();if(!a||!Array.isArray(a.entries))return;for(const e of a.entries){if(!e||!FAM[e.fid])continue;const want=tlSided(e.fid,e.variant);if(!!e.sides!==want){e.sides=want;}}}
 let tlLastTab=null;
-function render(){if(tab!==tlLastTab){tlLastTab=tab;try{window.scrollTo(0,0);}catch(_){}}document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
+function render(){tlSyncDraftSides();if(tab!==tlLastTab){tlLastTab=tab;try{window.scrollTo(0,0);}catch(_){}}document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
 function entryById(eid){return (tab==='historyEdit'?ed():d())?.entries.find(e=>e.id===eid)}
 function activeSet(t){const e=entryById(t.dataset.eid);return e?.sets[+t.dataset.index]}
 function onChange(t){const mode=t.dataset.change;if(!mode)return;
@@ -5504,9 +5503,7 @@ if(mode==='level'){updateLevels(t.dataset.chain,t.value);save();return render()}
  }
  save();render();
  if(mode==='done'&&t.checked&&tab==='workout'&&d()?.phase==='active'&&openExerciseId&&openExerciseId!==e.id){scrollToFlowFocus();}
- // Undo for an accidental "Klart" tap: reuses the normal un-check path (reopens the set for editing).
- if(mode==='done'&&t.checked&&tab==='workout'&&d()?.phase==='active'){const eid=t.dataset.eid,idx=t.dataset.index;toastUndo(tlSettings.language==='en'?'Set done':'Set klart',()=>{const cb=document.querySelector(`input[data-change="done"][data-eid="${eid}"][data-index="${idx}"]`);if(cb&&cb.checked){cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));}});}
- return;
+  return;
 }}
 function onInput(t){if(t.dataset.input==='customBuilderName'){if(model.customBuilder){model.customBuilder.name=t.value;save();}return;}if(t.id==='catSearch'){filter=t.value;let a=document.activeElement?.selectionStart;render();const search=document.getElementById('catSearch');if(search){search.focus();try{search.setSelectionRange(a,a)}catch(e){}}return}if(t.dataset.input==='bodyweight'){const a=tab==='historyEdit'?ed():d();if(a){a.bodyweight=tlMassToStorage(t.value);save()}return}if(t.dataset.input==='sessionNotes'){const a=tab==='historyEdit'?ed():d();if(a){a.notes=t.value;save()}return}if(['a','b','load'].includes(t.dataset.input)){let s=activeSet(t);if(s){if(s.done&&tab!=='historyEdit'){t.value=t.dataset.input==='load'?tlMassFromStorage(s.load):String(s[t.dataset.input]??'');return;}s[t.dataset.input]=t.dataset.input==='load'?tlMassToStorage(t.value):t.value;save();const eid=t.dataset.eid,level=FAM[entryById(eid)?.fid]?.level;if(levelHasRecordedWork(d(),level)){
  root.querySelectorAll(`.ux-order-item[data-order-level="${level}"] .ux-drag-handle`).forEach(el=>el.remove());
