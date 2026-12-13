@@ -1530,7 +1530,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.22'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.23'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2031,7 +2031,7 @@ function tlValidPreferences(p){
   &&Object.entries(p.units).every(([fid,u])=>Object.hasOwn(FAM,fid)&&['reps','sec'].includes(u))
   &&(p.pullGrips===undefined||(plain(p.pullGrips)&&Object.keys(p.pullGrips).length<=2&&Object.entries(p.pullGrips).every(([equipment,grip])=>tlPullValidChoice(equipment,grip))))
   &&(p.pullVariants===undefined||(plain(p.pullVariants)&&Object.keys(p.pullVariants).length<=8&&Object.entries(p.pullVariants).every(([key,value])=>{const parts=key.split(':');return parts.length===2&&tlPullValidChoice(parts[0],parts[1])&&validVariantIndex(TL_PULL_FID,value);})))
-  &&(p.sideFirstByFid===undefined||(plain(p.sideFirstByFid)&&Object.keys(p.sideFirstByFid).length<=30&&Object.entries(p.sideFirstByFid).every(([fid,value])=>!!FAM[fid]&&unilateral(FAM[fid])&&['a','b'].includes(value))));
+  &&(p.sideFirstByFid===undefined||(plain(p.sideFirstByFid)&&Object.keys(p.sideFirstByFid).length<=30&&Object.entries(p.sideFirstByFid).every(([fid,value])=>!!FAM[fid]&&tlCanBeSided(FAM[fid])&&['a','b'].includes(value))));
 }
 // First migration from a pre-preference backup: recover the last real choice
 // from completed workouts. An ACTIVE draft may carry a newer choice. Merely
@@ -2340,12 +2340,17 @@ function goal(f,unit){if(unit==='sec')return 'Tid – ingen fast sekundersgräns
 function unitDefault(f){return ['BS-EX-022','BS-EX-025','BS-EX-026'].includes(f.id)?'sec':'reps'}
 function supportsExternalLoad(e){return !!e&&!!FAM[e.fid]}
 function unilateral(f){return ['BS-EX-009','BS-EX-016','BS-EX-023','BS-EX-024','BS-EX-025','TL-EX-003'].includes(f.id)}
+// Variantstyrd sidindelning (0.16.23): vissa varianter är ensidiga (eller ensidigt betonade) i en annars tvåsidig övning.
+// Lägg till nya fall här: fid → mönster för variantnamnet. Bara varianter som matchar loggas Vänster/Höger.
+const TL_SIDED_VARIANTS={'BS-EX-021':/^(Cross-ankle|Cross-knee|Single-leg)\b/,'BS-EX-018':/^Single-leg\b/};
+function tlCanBeSided(f){return !!f&&(unilateral(f)||!!TL_SIDED_VARIANTS[f.id])}
+function tlSided(fid,variant){const f=FAM[fid];if(!f)return false;if(unilateral(f))return true;const re=TL_SIDED_VARIANTS[fid];if(!re||variant===''||variant===null||variant===undefined)return false;const v=f.variants[Number(variant)];return !!(v&&re.test(v.name));}
 // Start-side preferences affect PRESENTATION only. The canonical
 // set.a / set.b identities remain left / right across every session and backup.
 // Side Plank is classified as core, while hip abduction/adduction are lower body.
 function bsSideGroup(fid){
  if(fid==='BS-EX-025')return 'core';
- if(['BS-EX-016','BS-EX-023','BS-EX-024'].includes(fid))return 'lower';
+ if(['BS-EX-016','BS-EX-023','BS-EX-024','BS-EX-021','BS-EX-018'].includes(fid))return 'lower';
  return 'upper';
 }
 function bsSideFirst(e){
@@ -2405,7 +2410,7 @@ function makeEntry(fid,manual=false){
  const pv=knownPull&&tlPullValidChoice(knownPull.equipment,knownPull.grip)?tlPullPreferredVariant(knownPull.equipment,knownPull.grip):null;
  const variant=pv!==undefined&&pv!==null?String(pv):(fid===TL_PULL_FID&&knownPull&&tlPullValidChoice(knownPull.equipment,knownPull.grip))?'':(f.variants.length===1||fid==='BS-EX-020')?(model.remembered[fid]??'0'):(model.remembered[fid]??'');
  const modifiers=fid==='BS-EX-002'?{feet:model.modifiers?.[fid]?.feet||'standard',hands:model.modifiers?.[fid]?.hands||'standard'}:fid===TL_PULL_FID?(tlPullValidChoice(model.modifiers?.[fid]?.equipment,model.modifiers?.[fid]?.grip)?{equipment:model.modifiers[fid].equipment,grip:model.modifiers[fid].grip}:{}):{};
- const e=tlStampVariant({id:id(),fid,manual,variant,modifiers,unit:tlPreferredUnit(fid),sides:unilateral(f),sets:[makeSet(),makeSet()]});
+ const e=tlStampVariant({id:id(),fid,manual,variant,modifiers,unit:tlPreferredUnit(fid),sides:tlSided(fid,variant),sets:[makeSet(),makeSet()]});
  if(tlElevatedVariant(e)){const h=tlLastElevation(fid,variant,modifiers);if(tlHeightNumber(h)!==null)e.modifiers.elevationCm=h;}
  return e;
 }
@@ -5223,7 +5228,7 @@ function tlBuilderChange(el){const b=tlBuilderSelected();if(!b)return;const mode
 }
 function tlBuilderValid(){const b=tlBuilderSelected();if(!b||!b.name.trim())return 'Ge passet ett namn.';if(!b.items.length)return 'Lägg till minst en övning.';if(b.items.some(x=>x.variant===''))return 'Välj variant för alla övningar innan du fortsätter.';if(!tlValidCustomTemplate(b))return 'Kontrollera passets övningsval.';return '';}
 function tlBuilderSave(){const err=tlBuilderValid();if(err)return toast(err);const b=asJSON(tlBuilderSelected()),ts=model.customTemplates||[];let i=ts.findIndex(x=>x.id===b.id);if(i<0&&ts.length>=40)return toast('Högst 40 sparade passmallar.');if(i<0)ts.push(b);else ts[i]=b;model.customTemplates=ts;save();render();toast('Passmallen sparad.');}
-function tlBuilderPrepare(){if(d())return toast('Avsluta det befintliga passet först.');if(ed())return toast('Spara historikredigeringen först.');const err=tlBuilderValid();if(err)return toast(err);const b=asJSON(tlBuilderSelected());const entries=b.items.map(item=>{const e=makeEntry(item.fid,false);e.variant=String(item.variant);tlStampVariant(e);e.unit=item.unit;e.sets=Array.from({length:item.sets},makeSet);return e;});model.draft={id:id(),programRef:{...TL_CUSTOM_PROGRAM_REF},customTemplateId:b.id,customName:b.name.trim(),started:null,phase:'setup',slot:'custom',kind:'custom',planId:null,planCursorAtStart:null,levels:{push:null,pull:null,squat:null},entries,exerciseRotationStep:null,bodyweight:'',notes:'',format:b.format};openExerciseId=null;viewSessionId=null;save();tab='workout';render();}
+function tlBuilderPrepare(){if(d())return toast('Avsluta det befintliga passet först.');if(ed())return toast('Spara historikredigeringen först.');const err=tlBuilderValid();if(err)return toast(err);const b=asJSON(tlBuilderSelected());const entries=b.items.map(item=>{const e=makeEntry(item.fid,false);e.variant=String(item.variant);tlStampVariant(e);e.sides=tlSided(e.fid,e.variant);e.unit=item.unit;e.sets=Array.from({length:item.sets},makeSet);return e;});model.draft={id:id(),programRef:{...TL_CUSTOM_PROGRAM_REF},customTemplateId:b.id,customName:b.name.trim(),started:null,phase:'setup',slot:'custom',kind:'custom',planId:null,planCursorAtStart:null,levels:{push:null,pull:null,squat:null},entries,exerciseRotationStep:null,bodyweight:'',notes:'',format:b.format};openExerciseId=null;viewSessionId=null;save();tab='workout';render();}
 function tlBuilderView(){let b=model.customBuilder;if(!b){model.customBuilder=tlBlankCustomBuilder();b=model.customBuilder;}const en=tlSettings.language==='en';
  const exercises=B.slice().sort((a,b)=>a.level-b.level||LEVEL3_GROUP_ORDER.indexOf(a.chain)-LEVEL3_GROUP_ORDER.indexOf(b.chain)||a.name.localeCompare(b.name));
  const exerciseOptions=`<option value="">Välj övning…</option>`+exercises.map(f=>`<option value="${esc(f.id)}" ${builderPickFid===f.id?'selected':''}>Level ${f.level} · ${esc(f.name)} (${CHAIN_NAMES[f.chain]})</option>`).join('');
@@ -5477,11 +5482,11 @@ if(mode==='level'){updateLevels(t.dataset.chain,t.value);save();return render()}
   // Re-select once; the chosen variant is then remembered for that combination.
   if(!old||old.equipment!==equipment||old.grip!==grip){
    e.variant=remembered!==undefined&&remembered!==null?String(remembered):'';
-   tlStampVariant(e);
+   tlStampVariant(e);e.sides=tlSided(e.fid,e.variant);
   }
  }
  save();render();return;
- }if(mode==='variant'){let e=entryById(t.dataset.eid);if(e){const changed=String(e.variant)!==String(t.value);e.variant=t.value;tlStampVariant(e);if(changed){e.modifiers??={};delete e.modifiers.elevationCm;if(tab!=='historyEdit'&&tlElevatedVariant(e)){const h=tlLastElevation(e.fid,e.variant,e.modifiers);if(tlHeightNumber(h)!==null)e.modifiers.elevationCm=h;}}if(tab!=='historyEdit'){model.remembered[e.fid]=t.value;if(e.fid===TL_PULL_FID&&tlPullKey(e)){model.preferences??={format:null,units:{}};model.preferences.pullVariants??={};model.preferences.pullVariants[tlPullKey(e)]=t.value;}}save();render();toast(tab==='historyEdit'?'Historikens variant uppdaterad i utkastet.':'Variant sparad för nästa gång.')}return}if(mode==='diveFeet'||mode==='diveHands'){let e=entryById(t.dataset.eid);if(!e||e.fid!=='BS-EX-002')return;const key=mode==='diveFeet'?'feet':'hands';const allowed=['standard','wide','narrow'];if(!allowed.includes(t.value))return;e.modifiers??={feet:'standard',hands:'standard'};e.modifiers[key]=t.value;model.modifiers??={};model.modifiers[e.fid]={...e.modifiers};save();render();toast('Hand- och fotval sparade för nästa gång.');return}if(mode==='unit'){let e=entryById(t.dataset.eid);if(e&&['reps','sec'].includes(t.value)){e.unit=t.value;if(tab==='workout'){model.preferences??={format:null,units:{}};model.preferences.units??={};model.preferences.units[e.fid]=t.value;}save();render()}return}if(['done','freeze','freezeSide'].includes(mode)){
+ }if(mode==='variant'){let e=entryById(t.dataset.eid);if(e){const changed=String(e.variant)!==String(t.value);e.variant=t.value;tlStampVariant(e);e.sides=tlSided(e.fid,e.variant);if(changed){e.modifiers??={};delete e.modifiers.elevationCm;if(tab!=='historyEdit'&&tlElevatedVariant(e)){const h=tlLastElevation(e.fid,e.variant,e.modifiers);if(tlHeightNumber(h)!==null)e.modifiers.elevationCm=h;}}if(tab!=='historyEdit'){model.remembered[e.fid]=t.value;if(e.fid===TL_PULL_FID&&tlPullKey(e)){model.preferences??={format:null,units:{}};model.preferences.pullVariants??={};model.preferences.pullVariants[tlPullKey(e)]=t.value;}}save();render();toast(tab==='historyEdit'?'Historikens variant uppdaterad i utkastet.':'Variant sparad för nästa gång.')}return}if(mode==='diveFeet'||mode==='diveHands'){let e=entryById(t.dataset.eid);if(!e||e.fid!=='BS-EX-002')return;const key=mode==='diveFeet'?'feet':'hands';const allowed=['standard','wide','narrow'];if(!allowed.includes(t.value))return;e.modifiers??={feet:'standard',hands:'standard'};e.modifiers[key]=t.value;model.modifiers??={};model.modifiers[e.fid]={...e.modifiers};save();render();toast('Hand- och fotval sparade för nästa gång.');return}if(mode==='unit'){let e=entryById(t.dataset.eid);if(e&&['reps','sec'].includes(t.value)){e.unit=t.value;if(tab==='workout'){model.preferences??={format:null,units:{}};model.preferences.units??={};model.preferences.units[e.fid]=t.value;}save();render()}return}if(['done','freeze','freezeSide'].includes(mode)){
  const s=activeSet(t),e=entryById(t.dataset.eid),i=Number(t.dataset.index);if(!s||!e||!Number.isInteger(i))return;
  if(mode==='freeze'||mode==='freezeSide'){
   const k=mode==='freezeSide'?t.dataset.side:'a';
