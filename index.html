@@ -1474,6 +1474,16 @@ html[data-tl-appearance="jeran-dark"]{--logo-hi:#D4AB86;--logo-lo:#8A6746}
 html[data-tl-appearance="jeran-light"]{--logo-hi:#B07A52;--logo-lo:#6B4730}
 html[data-tl-appearance="forest"]{--logo-hi:#9DB580;--logo-lo:#5F744B}
 html[data-tl-appearance="linen"]{--logo-hi:#5F7A48;--logo-lo:#364A28}
+/* Pågående-pass-fält (0.16.18) */
+.bs-live-bar{position:fixed;z-index:19;left:0;right:0;bottom:var(--bs-nav-h,76px);display:flex;align-items:center;gap:var(--space-3);width:100%;max-width:780px;margin:0 auto;min-height:48px;padding:var(--space-2) var(--space-4);background:var(--higher);color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;cursor:pointer}
+.bs-live-dot{flex:none;width:10px;height:10px;border-radius:99px;background:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 30%,transparent)}
+.bs-live-bar.is-paused .bs-live-dot{background:var(--muted);box-shadow:0 0 0 4px color-mix(in srgb,var(--muted) 30%,transparent)}
+.bs-live-title{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-live-title small{margin-left:var(--space-2);font-size:12px;font-weight:400;color:var(--muted)}
+.bs-live-time{flex:none;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.bs-live-go{flex:none;padding:var(--space-2) var(--space-3);border:1px solid var(--lime);border-radius:99px;color:var(--lime);font-weight:800;font-size:12px}
+html.bs-live-on .app{padding-bottom:calc(96px + 48px + env(safe-area-inset-bottom))}
+html:has(.bs-sheet-backdrop) .bs-live-bar{display:none}
 /* THEMES-BEGIN (genereras av tools/make_themes.py) */
 html[data-tl-appearance="forest"]{color-scheme:dark;--bg:#0A0A07;--pane:#12120C;--card:#17170F;--higher:#22251A;--line:#3E4332;--ink:#EDE9DF;--muted:#B3AD9F;--lime:#93AB78;--limeInk:#0A0A07;--bad:#F0A69D}
 html[data-tl-appearance="linen"]{color-scheme:light;--bg:#ECE8DD;--pane:#E4E0D3;--card:#F8F6EF;--higher:#D9D5C6;--line:#C2BDAA;--ink:#14130B;--muted:#5D5A4C;--lime:#4A6038;--limeInk:#FFFFFF;--bad:#A33F3F}
@@ -1519,19 +1529,8 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="extension"] .bs-chain
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-track{background:color-mix(in srgb,var(--ch-flexion) 26%,var(--higher))}
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
-
-/* Pågående-pass-fält (0.16.18) */
-.bs-live-bar{position:fixed;z-index:19;left:0;right:0;bottom:var(--bs-nav-h,76px);display:flex;align-items:center;gap:var(--space-3);width:100%;max-width:780px;margin:0 auto;min-height:48px;padding:var(--space-2) var(--space-4);background:var(--higher);color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;cursor:pointer}
-.bs-live-dot{flex:none;width:10px;height:10px;border-radius:99px;background:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 30%,transparent)}
-.bs-live-bar.is-paused .bs-live-dot{background:var(--muted);box-shadow:0 0 0 4px color-mix(in srgb,var(--muted) 30%,transparent)}
-.bs-live-title{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bs-live-title small{margin-left:var(--space-2);font-size:12px;font-weight:400;color:var(--muted)}
-.bs-live-time{flex:none;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.bs-live-go{flex:none;padding:var(--space-2) var(--space-3);border:1px solid var(--lime);border-radius:99px;color:var(--lime);font-weight:800;font-size:12px}
-html.bs-live-on .app{padding-bottom:calc(96px + 48px + env(safe-area-inset-bottom))}
-html:has(.bs-sheet-backdrop) .bs-live-bar{display:none}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.18'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.19'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2900,8 +2899,9 @@ function bsBlocksMarkup(s){
 function bsLiveBar(){const a=d();const on=bsTrackable(a)&&tab!=='workout';document.documentElement.classList.toggle('bs-live-on',on);if(!on)return;const nav=root.querySelector('.nav');document.documentElement.style.setProperty('--bs-nav-h',(nav?nav.offsetHeight:76)+'px');const en=tlSettings.language==='en';const name=a.kind==='next'&&CHAIN_NAMES[a.slot]?CHAIN_NAMES[a.slot]:'';const paused=bsPaused(a);const bar=document.createElement('button');bar.type='button';bar.className='bs-live-bar'+(paused?' is-paused':'');bar.setAttribute('data-act','startNext');bar.setAttribute('aria-label',(paused?(en?'Workout paused':'Pausat pass'):(en?'Workout in progress':'Pågående pass'))+(name?' '+name:'')+' – '+(en?'continue':'fortsätt'));bar.innerHTML=`<span class="bs-live-dot" aria-hidden="true"></span><span class="bs-live-title">${paused?(en?'Workout paused':'Pausat pass'):(en?'Workout in progress':'Pågående pass')}${name?`<small>${esc(name)}</small>`:''}</span><span class="bs-live-time" id="liveElapsed">${durationText(a)}</span><span class="bs-live-go">${en?'Continue':'Fortsätt'}</span>`;root.appendChild(bar);}
 function tickWorkout(){const timer=document.getElementById('workoutElapsed');const a=d();if(timer&&bsTrackable(a))timer.textContent=durationText(a);const live=document.getElementById('liveElapsed');if(live&&bsTrackable(a))live.textContent=durationText(a)}
 // Flikbyte börjar överst. Enda undantaget är ett pågående pass: lämnar du passvyn och kommer tillbaka hamnar du där du var.
-let tlWorkoutScrollY=0;
-function nav(t){tlSettingsSheetId=null;document.body.classList.remove('bs-sheet-open');const live=!!d()&&d().phase==='active';if(tab==='workout'&&t!=='workout'&&live){try{tlWorkoutScrollY=Math.round(window.scrollY)||0;}catch(_){}}tab=t;viewSessionId=null;render();const restore=t==='workout'&&live&&tlWorkoutScrollY>0;if(!live)tlWorkoutScrollY=0;try{window.scrollTo(0,restore?tlWorkoutScrollY:0);}catch(_){}}
+let tlWorkoutScrollY=(()=>{try{return Number(sessionStorage.getItem('bsWorkoutY'))||0;}catch(_){return 0;}})();
+function tlWorkoutGoto(y){const card=[...root.querySelectorAll('[data-exercise-id]')].find(el=>el.dataset.exerciseId===(openExerciseId||d()?.flowFocusId));try{if(y>0)window.scrollTo(0,y);else if(card)card.scrollIntoView({block:'start',behavior:'auto'});else window.scrollTo(0,0);}catch(_){}}
+function nav(t){tlSettingsSheetId=null;document.body.classList.remove('bs-sheet-open');const live=!!d()&&d().phase==='active';if(tab==='workout'&&t!=='workout'&&live){try{tlWorkoutScrollY=Math.round(window.scrollY)||0;sessionStorage.setItem('bsWorkoutY',String(tlWorkoutScrollY));}catch(_){}}tab=t;viewSessionId=null;render();if(t==='workout'&&live){const y=tlWorkoutScrollY;tlWorkoutGoto(y);requestAnimationFrame(()=>{if(tab==='workout')tlWorkoutGoto(y);});}else{if(!live){tlWorkoutScrollY=0;try{sessionStorage.removeItem('bsWorkoutY');}catch(_){}}try{window.scrollTo(0,0);}catch(_){}}}
 // A restart never writes or rewrites a saved session. Its checkpoint is a
 // snapshot of scheduled session IDs, not a timestamp or a mutable count:
 // deleting an older pass cannot move the new cycle's start boundary.
