@@ -1530,7 +1530,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.20'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.21'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -5386,7 +5386,8 @@ function tlSyncFavicon(){
   const uri=TL_FAVICON_URI_BY_THEME[tlSettings.appearance]||TL_FAVICON_URI_BY_THEME['jeran-dark'];
   if(el.getAttribute('href')!==uri)el.setAttribute('href',uri);
 }
-function render(){document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
+let tlLastTab=null;
+function render(){if(tab!==tlLastTab){tlLastTab=tab;try{window.scrollTo(0,0);}catch(_){}}document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
 function entryById(eid){return (tab==='historyEdit'?ed():d())?.entries.find(e=>e.id===eid)}
 function activeSet(t){const e=entryById(t.dataset.eid);return e?.sets[+t.dataset.index]}
 function onChange(t){const mode=t.dataset.change;if(!mode)return;
