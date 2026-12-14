@@ -1343,6 +1343,7 @@ html.tl-pointer-use select:focus-visible{outline:none}
 .bs-chart-table .ux-help-body{overflow-x:auto;min-width:0}
 .bs-chart-table table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 .bs-chart-table th,.bs-chart-table td{padding:var(--space-1,4px) var(--space-2);text-align:right;white-space:nowrap}
+.bs-chart-table th{white-space:normal;vertical-align:bottom;line-height:1.25}
 .bs-chart-table th:first-child,.bs-chart-table td:first-child{text-align:left}
 
 /* Övningar: egen historik per övning (0.11.0) */
@@ -1536,7 +1537,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.30'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.31'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
