@@ -1537,7 +1537,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.32'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.33'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -1692,7 +1692,7 @@ function tlElevationField(e){if(!tlElevatedVariant(e))return '';const en=tlSetti
 function tlLastElevation(fid,variant,modifiers={}){
  const es=model?.sessions?.flatMap(s=>(s.entries||[]).filter(e=>e.fid===fid&&String(e.variant)===String(variant)&&tlElevatedVariant(e)&&tlHeightNumber(e.modifiers?.elevationCm)!==null&&e.sets?.some(z=>z.done)&&(
  fid!==TL_PULL_FID||e.modifiers?.equipment===modifiers.equipment&&e.modifiers?.grip===modifiers.grip
- )&&(fid!=='BS-EX-002'||['feet','hands'].every(k=>(e.modifiers?.[k]||'standard')===(modifiers?.[k]||'standard')))).map(e=>({e,finished:new Date(s.finished).getTime()})))||[];
+ )&&(fid!=='BS-EX-002'||['feet','hands'].every(k=>(e.modifiers?.[k]||'standard')===(modifiers?.[k]||'standard')))).map(e=>({e,finished:new Date(tlSessionDate(s)).getTime()})))||[];
  es.sort((a,b)=>b.finished-a.finished);
  return es[0]?.e.modifiers.elevationCm;
 } 
@@ -1981,8 +1981,8 @@ function tlWeeklySummary(sessions, referenceDate=new Date()){
  const end=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()+1).getTime();
  const workRole=(set,side)=>set?.[side==='a'?'roleA':'roleB']||set?.role||'work';
  for(const session of Array.isArray(sessions)?sessions:[]){
-  const finished=Date.parse(session?.finished);
-  if(!Number.isFinite(finished)||finished<start||finished>=end)continue;
+  const finished=Date.parse(session?.finished),day=Date.parse(tlSessionDate(session));
+  if(!Number.isFinite(finished)||!Number.isFinite(day)||day<start||day>=end)continue;
   totals.workouts++;
   for(const entry of Array.isArray(session.entries)?session.entries:[]){
    for(const set of Array.isArray(entry?.sets)?entry.sets:[]){
@@ -3046,7 +3046,7 @@ function tlWeeklyOverview(){
 // ---- Home: reps per movement chain, this calendar week vs the previous full calendar week (0.15.27; was rolling 7 days since 0.10.0).
 function tlEntryReps(entry){let reps=0;if(entry?.unit!=='reps')return 0;const workRole=(set,side)=>set?.[side==='a'?'roleA':'roleB']||set?.role||'work';for(const set of Array.isArray(entry.sets)?entry.sets:[]){if(!set?.done)continue;for(const side of (entry.sides?['a','b']:['a'])){if(workRole(set,side)!=='work')continue;const raw=String(set[side]??'').trim();if(/^\d+$/.test(raw)){const n=Number(raw);if(Number.isSafeInteger(n)&&n>0)reps+=n;}}}return reps;}
 // Reps per chain: shift=0 → this calendar week up to today (same window as the Overview); shift=7 → the previous full calendar week.
-function tlChainReps(shift=0,ref=new Date(),sameDay=false){const back=(ref.getDay()-(tlSettings.region==='US'?0:1)+7)%7,weekStart=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-back).getTime(),start=shift?new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-back-7).getTime():weekStart,end=shift?(sameDay?new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-7+1).getTime():weekStart):new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()+1).getTime();const out={};for(const s of Array.isArray(model.sessions)?model.sessions:[]){const t=Date.parse(s?.finished);if(!Number.isFinite(t)||t<start||t>=end||!Array.isArray(s.entries))continue;for(const e of s.entries){const f=FAM[e.fid];if(!f||!CHAIN_NAMES[f.chain])continue;const r=tlEntryReps(e);if(r>0)out[f.chain]=(out[f.chain]||0)+r;}}return out;}
+function tlChainReps(shift=0,ref=new Date(),sameDay=false){const back=(ref.getDay()-(tlSettings.region==='US'?0:1)+7)%7,weekStart=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-back).getTime(),start=shift?new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-back-7).getTime():weekStart,end=shift?(sameDay?new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-7+1).getTime():weekStart):new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()+1).getTime();const out={};for(const s of Array.isArray(model.sessions)?model.sessions:[]){const t=Date.parse(tlSessionDate(s));if(!Number.isFinite(t)||t<start||t>=end||!Array.isArray(s.entries))continue;for(const e of s.entries){const f=FAM[e.fid];if(!f||!CHAIN_NAMES[f.chain])continue;const r=tlEntryReps(e);if(r>0)out[f.chain]=(out[f.chain]||0)+r;}}return out;}
 function tlChainChart(){try{const keys=['push','pull','squat','flexion','extension','lateral'],same=tlSettings.chainCompare!=='full',cur=tlChainReps(0),prev=tlChainReps(7,new Date(),same),en=tlSettings.language==='en';
  if(!keys.some(k=>cur[k]||tlChainReps(7)[k]))return '';
  const max=Math.max(1,...keys.map(k=>Math.max(cur[k]||0,prev[k]||0)));const pct=v=>(v/max*100).toFixed(1);
@@ -3192,7 +3192,7 @@ function variants(f){
  return lead+(f.variants.length?variantDisplayOrder(f).map(i=>variantGroupHeading(f,i)+`<div class="variant-item"><strong>${esc(variantDisplayName(f,i))}</strong><div class="muted small">${esc(variantRoleDetail(f,i))}</div></div>`).join(''):'<p class="muted">Inga registrerade alternativ.</p>');
 }
 // Exercise history for the catalogue (0.11.0): per finished session, best single done work set of the exercise (reps or seconds) and the variant used.
-function tlExerciseHistory(fid){const f=FAM[fid];const out=[];if(!f)return out;for(const s of Array.isArray(model.sessions)?model.sessions:[]){const t=Date.parse(s?.finished);if(!Number.isFinite(t)||!Array.isArray(s.entries))continue;let best=0,sets=0,variant='',unit='reps';for(const e of s.entries){if(e.fid!==fid)continue;unit=e.unit==='sec'?'sec':'reps';for(const set of Array.isArray(e.sets)?e.sets:[]){if(!set?.done)continue;let used=false;for(const side of (e.sides?['a','b']:['a'])){if((set[side==='a'?'roleA':'roleB']||set.role||'work')!=='work')continue;const raw=String(set[side]??'').trim();if(!/^\d+$/.test(raw))continue;const n=Number(raw);if(n>0){best=Math.max(best,n);used=true;}}if(used)sets++;}if(best>0&&e.variant!==''&&e.variant!==null&&e.variant!==undefined&&f.variants?.[Number(e.variant)])variant=variantDisplayName(f,Number(e.variant));}if(best>0)out.push({t,date:localDay(s.finished),best,sets,variant,unit});}return out.sort((a,b)=>b.t-a.t);}
+function tlExerciseHistory(fid){const f=FAM[fid];const out=[];if(!f)return out;for(const s of Array.isArray(model.sessions)?model.sessions:[]){const t=Date.parse(tlSessionDate(s));if(!Number.isFinite(t)||!Array.isArray(s.entries))continue;let best=0,sets=0,variant='',unit='reps';for(const e of s.entries){if(e.fid!==fid)continue;unit=e.unit==='sec'?'sec':'reps';for(const set of Array.isArray(e.sets)?e.sets:[]){if(!set?.done)continue;let used=false;for(const side of (e.sides?['a','b']:['a'])){if((set[side==='a'?'roleA':'roleB']||set.role||'work')!=='work')continue;const raw=String(set[side]??'').trim();if(!/^\d+$/.test(raw))continue;const n=Number(raw);if(n>0){best=Math.max(best,n);used=true;}}if(used)sets++;}if(best>0&&e.variant!==''&&e.variant!==null&&e.variant!==undefined&&f.variants?.[Number(e.variant)])variant=variantDisplayName(f,Number(e.variant));}if(best>0)out.push({t,date:localDay(tlSessionDate(s)),best,sets,variant,unit});}return out.sort((a,b)=>b.t-a.t);}
 // Best set per workout over time (0.14.0). Lines connect only sessions with the same variant; a dotted divider marks a variant change.
 function tlExerciseChart(h,en,chain){const pts=h.slice(0,12).reverse();if(pts.length<3)return '';const W=342,H=130,L=30,R=12,T=10,B=22,pw=W-L-R,ph=H-T-B,n=pts.length;const max=Math.max(...pts.map(x=>x.best));const step=max<=10?2:max<=20?5:max<=60?10:20;const top=Math.ceil(max/step)*step;
  const X=i=>L+(n<2?0:pw*i/(n-1)),Y=v=>T+ph-ph*v/top;let grid='';for(let v=0;v<=top;v+=step)grid+=`<line class="bs-chart-grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="bs-chart-tick" x="${L-6}" y="${Y(v)+3.5}" text-anchor="end">${v}</text>`;
@@ -3376,7 +3376,7 @@ function bsHistoryFind(e){
  if(!e||!FAM[e.fid]||e.variant===''||(e.fid===TL_PULL_FID&&!tlPullKey(e)))return null;
  const candidates=[];
  for(const s of model.sessions||[]){
-  const t=new Date(s.finished).getTime();
+  const t=new Date(tlSessionDate(s)).getTime();
   if(!s.finished||!Number.isFinite(t)||!Array.isArray(s.entries))continue;
   for(const x of s.entries){
    if(x.fid!==e.fid||!bsHistoryCompleted(x))continue;
@@ -3436,7 +3436,7 @@ function previousPerformance(e){
  const diff=differences.length?`<span class="ux-prior-different">${esc(differences.join(' · '))}</span>`:'';
  const mods=x.fid==='BS-EX-002'?` · ${esc(diveModsText(x))}`:x.fid===TL_PULL_FID?esc(tlPullModSummary(x)):'';
  return `<section class="ux-prior" aria-label="${en?'Previous workout result':'Tidigare passresultat'}">
- <div class="ux-prior-head"><strong>${en?'Last recorded':'Senast registrerat'}</strong><time>${esc(tlDate(s.finished))}</time></div>
+ <div class="ux-prior-head"><strong>${en?'Last recorded':'Senast registrerat'}</strong><time>${esc(tlDate(tlSessionDate(s)))}</time></div>
  <div class="ux-prior-variant">${esc(variant)}${mods}${tlElevationNote(x)?` · ${esc(tlElevationNote(x))}`:''}${diff}</div>
  ${showRows?`<div class="ux-prior-sets">${rows.join('')}</div>`:''}
  </section>`;
@@ -3463,7 +3463,7 @@ function tlPrepPreviousPerformance(e){
   const allEqual=loads.every(n=>Number.isFinite(n)&&n===loads[0]);
   loadLabel=allEqual?` · +${tlMassDisplay(loads[0])}`:(en?' · varying added weight':' · varierande extra vikt');
  }
- const date=tlDate(s.finished);
+ const date=tlDate(tlSessionDate(s));
  const resultMarkup=(tlElevationNote(x)?`<span class="bs-prep-prior-result">${esc(tlElevationNote(x))}</span>`:tlElevatedVariant(x)?`<span class="bs-prep-prior-result bs-prior-unknown">${en?'Elevation not recorded':'Förhöjning ej registrerad'}</span>`:'')
   +resultRows.map(r=>`<span class="bs-prep-prior-result">${esc(r)} ${unit}</span>`).join('');
  const loadMarkup=loadLabel?`<span class="bs-prep-prior-load">${esc(loadLabel.slice(3))}</span>`:'';
@@ -3778,7 +3778,7 @@ function tlHistoryUpdateTimePreview(a){
  }
 }
 function tlHistoryEditTimeSummary(a){
- return `${shortDate(a.finished)} · ${shortTime(a.started)}–${shortTime(a.finished)} · ${duration(a)}`;
+ return `${shortDate(tlSessionDate(a))} · ${shortTime(a.started)}–${shortTime(a.finished)} · ${duration(a)}`;
 }
 function historyEditView(){
  const a=ed();if(!a||a.kind!=='edit'){tab='history';return historyScreen();}
@@ -3870,9 +3870,11 @@ function method(){chrome(`<div class="eyebrow" style="margin-top:var(--space-2)"
  ['Scheman som stöd','Upplägget bygger på fyra verktyg: level per pass, träningsvolym per vecka (tre, fyra eller sex dagar), setformat (raka set, superset eller cirklar) och ordning på övningarna. Mallarna är exempel, och kalenderdagar är förslag. Välj ett schema du kan hålla med små marginaler. Mer träning ger bättre resultat bara så länge du hinner återhämta dig.'],
  ['Vad appen lägger till','Passrotation, minne för varianter, Freeze-markering (den låser inte setet, det gör Klart), V/H-loggning, träningsvikt, veckojämförelser, backup och historik är verktyg i appen, inte träningsregler från Matt.']
  ].map(x=>`<section class="method-section"><h3>${x[0]}</h3><p>${x[1]}</p></section>`).join('')}</div>`)}
+// A session belongs to the day it STARTED (split workouts can end hours later). started falls back to finished for old/odd records.
+function tlSessionDate(s){const st=s&&s.started;return st&&Number.isFinite(Date.parse(st))?st:(s&&s.finished)||'';}
 function localDay(s){const d=new Date(s);return Number.isFinite(d.getTime())?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';}
 function duration(s){const a=Date.parse(s.started),b=Date.parse(s.finished);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)return '—';return bsFormatMs(s.timeTracking?s.timeTracking.activeMs:b-a);}
-function historyRecords(){const limit=(n)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n-1));return localDay(d.toISOString())};return model.sessions.filter(s=>{const day=localDay(s.finished);if(!day)return false;if(historyRange==='30'&&day<limit(30))return false;if(historyRange==='90'&&day<limit(90))return false;if(historyRange==='custom'&&((historyStart&&day<historyStart)||(historyEnd&&day>historyEnd)))return false;return true;}).slice().sort((a,b)=>new Date(b.finished)-new Date(a.finished));}
+function historyRecords(){const limit=(n)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n-1));return localDay(d.toISOString())};return model.sessions.filter(s=>{const day=localDay(tlSessionDate(s));if(!day)return false;if(historyRange==='30'&&day<limit(30))return false;if(historyRange==='90'&&day<limit(90))return false;if(historyRange==='custom'&&((historyStart&&day<historyStart)||(historyEnd&&day>historyEnd)))return false;return true;}).slice().sort((a,b)=>new Date(tlSessionDate(b))-new Date(tlSessionDate(a)));}
 
 // Movement-map data adapter. Chain authority is FAM, not guessed muscle activation.
 const TL_MOVEMENT_CHAINS=['push','pull','squat','flexion','extension','lateral'];
@@ -3904,7 +3906,7 @@ function tlMovementDetailMarkup(chain,stats){
  return `<div class="tlm-detail-head"><strong>${esc(CHAIN_NAMES[chain])}</strong><span class="tlm-count">${stat.sets} set</span></div><div class="tlm-detail-list">${items.length?items.map(([fid,n])=>`<div class="tlm-exercise"><b>${esc(FAM[fid]?.name||fid)}</b><span>${n} set</span></div>`).join(''):`<span>${esc(tlTranslateText('Inga genomförda set inom denna kedja för perioden.'))}</span>`}</div>`;
 }
 function tlMovementMap(records){
- const shown=historyDay?records.filter(s=>localDay(s.finished)===historyDay):records;
+ const shown=historyDay?records.filter(s=>localDay(tlSessionDate(s))===historyDay):records;
  const stats=tlMovementStats(shown);
  const total=TL_MOVEMENT_CHAINS.reduce((n,c)=>n+stats[c].sets,0);
  const points=[['push',200,48],['pull',321,106],['squat',321,234],['flexion',200,294],['extension',79,234],['lateral',79,106]];
@@ -3917,7 +3919,7 @@ function tlMovementMap(records){
 function tlMovementSelect(chain){
  if(chain!=='all'&&!TL_MOVEMENT_CHAINS.includes(chain))return;
  tlMovementSelected=chain;
- const records=historyRecords();const shown=historyDay?records.filter(s=>localDay(s.finished)===historyDay):records;
+ const records=historyRecords();const shown=historyDay?records.filter(s=>localDay(tlSessionDate(s))===historyDay):records;
  const stats=tlMovementStats(shown);
  const host=root.querySelector('#tlMovementDetail');
  if(host)host.innerHTML=tlMovementDetailMarkup(chain,stats);
@@ -5119,7 +5121,7 @@ function tlMuscleChainExposures(selected,stats,view){
 // Retained name for source/test compatibility: 'references' remains an explicit mode.
 let tlMuscleSelected='all',tlMuscleView='front',tlMuscleModel=tlSettings.bodyModel;
 let tlMuscleMode='exercise',tlMuscleExercise='all';
-function tlMuscleShownRecords(records){return historyDay?records.filter(s=>localDay(s.finished)===historyDay):records;}
+function tlMuscleShownRecords(records){return historyDay?records.filter(s=>localDay(tlSessionDate(s))===historyDay):records;}
 function tlMuscleMarkup(records){
  const shown=tlMuscleShownRecords(records),stats=tlMovementStats(shown),all=TL_MOVEMENT_CHAINS.reduce((a,c)=>a+stats[c].sets,0);
  const items=tlMusclePerformed(shown,tlMuscleSelected);
@@ -5166,10 +5168,10 @@ function tlMuscleChange(type,value){
  const newPanel=wrapper.firstElementChild;newPanel.open=true;
  host.replaceWith(newPanel);tlLocalizeMarkup(newPanel);
 }
-function historyEntry(s){const name=s.customName||SLOT_NAME[s.slot]||s.slot;const plan=PLAN[s.planId]||null;const subline=s.kind==='custom'?(tlSettings.language==='en'?'Custom workout':'Eget pass'):plan?.freq||(s.kind==='retro'?'Efterregistrerat pass':'Tidigare schema');const n=s.entries.reduce((k,e)=>k+e.sets.filter(x=>x.done).length,0);return `<button class="history-entry" data-act="viewHistory" data-sid="${esc(s.id)}" aria-label="Öppna ${esc(name)}, ${esc(shortDate(s.finished))}, ${n} set"><span class="hist-entry-left"><strong>${esc(name)}</strong><span class="hist-program">${esc(subline)}</span><span class="hist-date">${esc(tlDate(s.finished))}</span></span><span class="hist-entry-right"><span class="hist-times">${esc(shortTime(s.started))}–${esc(shortTime(s.finished))}</span><span class="hist-duration">${esc(duration(s))}</span><span class="hist-sets">${n} set</span></span><span class="hist-chevron" aria-hidden="true">${tlIcon('chevron-right')}</span></button>`;}
-function historyCalendar(records){const y=historyMonth.getFullYear(),m=historyMonth.getMonth();const title=historyMonth.toLocaleDateString(tlSettings.language==='en'?'en-US':'sv-SE',{month:'long',year:'numeric'});const weekdayAll=tlSettings.language==='en'?['MON','TUE','WED','THU','FRI','SAT','SUN']:['MÅN','TIS','ONS','TOR','FRE','LÖR','SÖN'];const weekday=tlSettings.region==='US'?[weekdayAll[6],...weekdayAll.slice(0,6)]:weekdayAll;const first=new Date(y,m,1);const startOffset=(first.getDay()+(tlSettings.region==='US'?7:6))%7;const days=new Date(y,m+1,0).getDate();const count=Math.ceil((startOffset+days)/7)*7;const byDate={};records.forEach(s=>{const key=localDay(s.finished);byDate[key]=(byDate[key]||0)+1});let out=`<div class="calendar-month"><button class="btn hist-month-btn" data-act="historyMonthBack" aria-label="Föregående månad">${tlIcon('chevron-left')}</button><h2>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</h2><button class="btn hist-month-btn" data-act="historyMonthNext" aria-label="Nästa månad">${tlIcon('chevron-right')}</button></div><div class="history-calendar" role="group" aria-label="Träningskalender">${weekday.map(x=>`<span class="hist-weekday">${x}</span>`).join('')}`;
+function historyEntry(s){const name=s.customName||SLOT_NAME[s.slot]||s.slot;const plan=PLAN[s.planId]||null;const subline=s.kind==='custom'?(tlSettings.language==='en'?'Custom workout':'Eget pass'):plan?.freq||(s.kind==='retro'?'Efterregistrerat pass':'Tidigare schema');const n=s.entries.reduce((k,e)=>k+e.sets.filter(x=>x.done).length,0);return `<button class="history-entry" data-act="viewHistory" data-sid="${esc(s.id)}" aria-label="Öppna ${esc(name)}, ${esc(shortDate(tlSessionDate(s)))}, ${n} set"><span class="hist-entry-left"><strong>${esc(name)}</strong><span class="hist-program">${esc(subline)}</span><span class="hist-date">${esc(tlDate(tlSessionDate(s)))}</span></span><span class="hist-entry-right"><span class="hist-times">${esc(shortTime(s.started))}–${esc(shortTime(s.finished))}</span><span class="hist-duration">${esc(duration(s))}</span><span class="hist-sets">${n} set</span></span><span class="hist-chevron" aria-hidden="true">${tlIcon('chevron-right')}</span></button>`;}
+function historyCalendar(records){const y=historyMonth.getFullYear(),m=historyMonth.getMonth();const title=historyMonth.toLocaleDateString(tlSettings.language==='en'?'en-US':'sv-SE',{month:'long',year:'numeric'});const weekdayAll=tlSettings.language==='en'?['MON','TUE','WED','THU','FRI','SAT','SUN']:['MÅN','TIS','ONS','TOR','FRE','LÖR','SÖN'];const weekday=tlSettings.region==='US'?[weekdayAll[6],...weekdayAll.slice(0,6)]:weekdayAll;const first=new Date(y,m,1);const startOffset=(first.getDay()+(tlSettings.region==='US'?7:6))%7;const days=new Date(y,m+1,0).getDate();const count=Math.ceil((startOffset+days)/7)*7;const byDate={};records.forEach(s=>{const key=localDay(tlSessionDate(s));byDate[key]=(byDate[key]||0)+1});let out=`<div class="calendar-month"><button class="btn hist-month-btn" data-act="historyMonthBack" aria-label="Föregående månad">${tlIcon('chevron-left')}</button><h2>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</h2><button class="btn hist-month-btn" data-act="historyMonthNext" aria-label="Nästa månad">${tlIcon('chevron-right')}</button></div><div class="history-calendar" role="group" aria-label="Träningskalender">${weekday.map(x=>`<span class="hist-weekday">${x}</span>`).join('')}`;
  for(let i=0;i<count;i++){const d=new Date(y,m,1-startOffset+i);const date=localDay(d.toISOString());const num=d.getDate(),other=d.getMonth()!==m,n=byDate[date]||0,today=date===localDay(now());out+=`<button class="hist-day ${other?'outside':''} ${n?'has-workout':''} ${historyDay===date?'selected':''} ${today?'today':''}" data-act="historyPickDay" data-day="${date}" aria-pressed="${historyDay===date}" ${today?'aria-current="date"':''} aria-label="${date}${today?', idag':''}, ${n} pass"><span class="day-number">${num}</span>${n?'<span class="day-dot" aria-hidden="true"></span>':''}</button>`;}
- out+='</div>';if(historyDay){const list=records.filter(s=>localDay(s.finished)===historyDay);out+=`<div class="hist-day-results"><div class="row between wrap"><strong>${esc(new Date(historyDay+'T12:00:00').toLocaleDateString(tlSettings.language==='en'?'en-US':'sv-SE',{day:'numeric',month:'long',year:'numeric'}))}</strong><button class="btn sm ghost" data-act="historyClearDay">Visa hela månaden</button></div>${list.length?list.map(historyEntry).join(''):'<div class="empty">Inga pass registrerade denna dag.</div>'}</div>`;}return out;
+ out+='</div>';if(historyDay){const list=records.filter(s=>localDay(tlSessionDate(s))===historyDay);out+=`<div class="hist-day-results"><div class="row between wrap"><strong>${esc(new Date(historyDay+'T12:00:00').toLocaleDateString(tlSettings.language==='en'?'en-US':'sv-SE',{day:'numeric',month:'long',year:'numeric'}))}</strong><button class="btn sm ghost" data-act="historyClearDay">Visa hela månaden</button></div>${list.length?list.map(historyEntry).join(''):'<div class="empty">Inga pass registrerade denna dag.</div>'}</div>`;}return out;
 }
 // Display-only date formatting; actual range logic remains ISO YYYY-MM-DD.
 function bsHistoryDateLabel(value,kind){
@@ -5209,7 +5211,7 @@ function bsHistorySetCard(e,x,i){
  if(!e.sides&&x.role==='warmup')extra.push(lang?'Warm-up':'Uppvärmning');
  return `<div class="bs-history-set ${x.done?'is-done':''}"><strong class="bs-history-set-head">${status} ${esc(head)}</strong><div class="bs-history-set-values">${lines.join('')}</div>${extra.length?`<span class="bs-history-set-extra">${extra.join(' · ')}</span>`:''}</div>`;
 }
-function historyDetail(){const s=model.sessions.find(x=>x.id===viewSessionId);if(!s){viewSessionId=null;return historyScreen()}let ex=s.entries.map(e=>{let f=FAM[e.fid],v=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?f?.variants[Number(e.variant)]:null;return `<div class="session-summary"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''}><div class="row between"><strong>${esc(f?.name||e.fid)}</strong><span class="tag quiet">Level ${f?.level||'?'}</span></div><div class="muted small">${esc(v?variantDisplayName(f,Number(e.variant)):'Ingen variant noterad')} · ${esc(e.unit==='sec'?'sekunder':'reps')}${esc(tlPullModSummary(e))}</div>${e.fid==='BS-EX-002'&&e.modifiers?`<div class="muted small">${esc(diveModsText(e))}</div>`:''}${tlElevationNote(e)?`<div class="muted small">${esc(tlElevationNote(e))}</div>`:''}<div class="bs-history-sets">${e.sets.map((x,i)=>bsHistorySetCard(e,x,i)).join('')}</div></div>`}).join('');chrome(`<div class="eyebrow" style="margin-top:var(--space-2)">Sparat pass</div><h1 class="h1">${esc(s.customName||SLOT_NAME[s.slot]||s.slot)}</h1><p class="lede">${shortDate(s.finished)} · ${shortTime(s.started)}–${shortTime(s.finished)}${String(s.bodyweight??'').trim()!==''?' · Träningsvikt '+esc(tlMassDisplay(s.bodyweight)):''}<span class="history-detail-duration">${s.timeTracking?(tlSettings.language==='en'?'Training time':'Träningstid'):(tlSettings.language==='en'?'Workout duration':'Total passtid')} <strong>${esc(duration(s))}</strong></span></p><div class="card">${ex||'<p class="muted">Inga registrerade övningar.</p>'}${bsBlocksMarkup(s)}${s.format?`<div class="source">Setformat: ${esc({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[s.format]||s.format)}</div>`:''}${s.notes?`<div class="note">${esc(s.notes)}</div>`:''}</div><div class="history-detail-actions">${button('Redigera pass','editSaved','ghost')}${button('Radera pass','askDeleteSession','danger')}</div>`)}
+function historyDetail(){const s=model.sessions.find(x=>x.id===viewSessionId);if(!s){viewSessionId=null;return historyScreen()}let ex=s.entries.map(e=>{let f=FAM[e.fid],v=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?f?.variants[Number(e.variant)]:null;return `<div class="session-summary"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''}><div class="row between"><strong>${esc(f?.name||e.fid)}</strong><span class="tag quiet">Level ${f?.level||'?'}</span></div><div class="muted small">${esc(v?variantDisplayName(f,Number(e.variant)):'Ingen variant noterad')} · ${esc(e.unit==='sec'?'sekunder':'reps')}${esc(tlPullModSummary(e))}</div>${e.fid==='BS-EX-002'&&e.modifiers?`<div class="muted small">${esc(diveModsText(e))}</div>`:''}${tlElevationNote(e)?`<div class="muted small">${esc(tlElevationNote(e))}</div>`:''}<div class="bs-history-sets">${e.sets.map((x,i)=>bsHistorySetCard(e,x,i)).join('')}</div></div>`}).join('');chrome(`<div class="eyebrow" style="margin-top:var(--space-2)">Sparat pass</div><h1 class="h1">${esc(s.customName||SLOT_NAME[s.slot]||s.slot)}</h1><p class="lede">${shortDate(tlSessionDate(s))} · ${shortTime(s.started)}–${shortTime(s.finished)}${String(s.bodyweight??'').trim()!==''?' · Träningsvikt '+esc(tlMassDisplay(s.bodyweight)):''}<span class="history-detail-duration">${s.timeTracking?(tlSettings.language==='en'?'Training time':'Träningstid'):(tlSettings.language==='en'?'Workout duration':'Total passtid')} <strong>${esc(duration(s))}</strong></span></p><div class="card">${ex||'<p class="muted">Inga registrerade övningar.</p>'}${bsBlocksMarkup(s)}${s.format?`<div class="source">Setformat: ${esc({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[s.format]||s.format)}</div>`:''}${s.notes?`<div class="note">${esc(s.notes)}</div>`:''}</div><div class="history-detail-actions">${button('Redigera pass','editSaved','ghost')}${button('Radera pass','askDeleteSession','danger')}</div>`)}
 // Custom workout builder, separate from Beautiful Strength plan rotation.
 let builderPickFid='';
 function tlBlankCustomBuilder(){return {id:id(),name:'',format:'straight',items:[]};}
@@ -5570,9 +5572,9 @@ function finishNow(){
   model.sessions[ix]=recorded;historyEditDraft=null;
   tlSyncRotationFromHistory(model);
   save(); // Only change History navigation after persistence succeeds.
-  const oldDay=localDay(original.finished),newDay=localDay(recorded.finished);
+  const oldDay=localDay(tlSessionDate(original)),newDay=localDay(tlSessionDate(recorded));
   if(historyDay===oldDay)historyDay=newDay;
-  const savedMonth=new Date(original.finished),correctedMonth=new Date(recorded.finished);
+  const savedMonth=new Date(tlSessionDate(original)),correctedMonth=new Date(tlSessionDate(recorded));
   if(historyMonth.getFullYear()===savedMonth.getFullYear()&&historyMonth.getMonth()===savedMonth.getMonth())
    historyMonth=new Date(correctedMonth.getFullYear(),correctedMonth.getMonth(),1);
   modal=null;tab='history';viewSessionId=original.id;render();toast('Ändringar sparade i historiken.');return;
@@ -5604,8 +5606,8 @@ function tlCsvText(){
  const num=v=>{const s=String(v??'').trim();return s===''?'':(sep===';'?s.replace('.',','):s);};
  const pad=n=>String(n).padStart(2,'0');
  const rows=[head.join(sep)];
- const list=[...(model.sessions||[])].filter(s=>s&&Number.isFinite(Date.parse(s.finished))).sort((a,b)=>Date.parse(a.finished)-Date.parse(b.finished));
- for(const s of list){const d=new Date(s.finished),date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+ const list=[...(model.sessions||[])].filter(s=>s&&Number.isFinite(Date.parse(tlSessionDate(s)))).sort((a,b)=>Date.parse(tlSessionDate(a))-Date.parse(tlSessionDate(b)));
+ for(const s of list){const d=new Date(tlSessionDate(s)),date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
   for(const e of Array.isArray(s.entries)?s.entries:[]){const f=FAM[e.fid],vi=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?Number(e.variant):-1;
    const vname=f&&vi>=0&&f.variants[vi]?variantDisplayName(f,vi):'';const unit=e.unit==='sec'?(en?'sec':'sek'):'reps';
    (Array.isArray(e.sets)?e.sets:[]).forEach((x,i)=>{for(const k of (e.sides?['a','b']:['a'])){const role=sideRole(x,k);
