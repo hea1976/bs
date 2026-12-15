@@ -720,7 +720,7 @@ html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[da
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .nav button.active{background:var(--higher);color:var(--lime)}
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-level-badge,html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .tag,html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .pilltext{background:var(--higher);color:var(--lime);border-color:var(--line)}
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-sticky-prompt,html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .note{background:var(--higher);color:var(--ink);border-color:var(--lime)}
-html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .tlmu-swatch{background:var(--muscle-secondary);border-color:var(--muscle-outline-secondary)}
+html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .tlmu-swatch{background:var(--muscle-primary);border-color:var(--muscle-outline-primary)}
 /* Jēran's R29 role palette (3 roles currently used by exercise profiles; Support is reserved). */
 html[data-tl-appearance="jeran-dark"]{--muscle-body:#403831;--muscle-neutral:#5D544C;--muscle-region-stroke:rgba(190,170,154,.16);--muscle-primary:#C97C6C;--muscle-secondary:#A95F67;--muscle-stabilizer:#6F7F9A;--muscle-support:#806A88;--muscle-outline-primary:#E78F7C;--muscle-outline-secondary:#C26D76;--muscle-outline-stabilizer:#8092B1;--muscle-outline-support:#937A9C}
 html[data-tl-appearance="jeran-dark"] .tlmu-fig-wrap{background:#221D1A;border-color:var(--line)}
@@ -1528,8 +1528,14 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="extension"] .bs-chain
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-track{background:color-mix(in srgb,var(--ch-flexion) 26%,var(--higher))}
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
+/* Kedjekartan: musklerna ritas i temats accentfärg (inga roller kvar att skilja på). Färgrutan .tlmu-swatch läser samma variabler. */
+:root{--muscle-primary:var(--lime);--muscle-outline-primary:#DDB895}
+html[data-tl-appearance="jeran-dark"]{--muscle-primary:var(--lime);--muscle-outline-primary:#DDB895}
+html[data-tl-appearance="jeran-light"]{--muscle-primary:var(--lime);--muscle-outline-primary:#7E5638}
+html[data-tl-appearance="forest"]{--muscle-primary:var(--lime);--muscle-outline-primary:#B4CC98}
+html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-primary:#364A28}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.38'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.40'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
