@@ -1535,7 +1535,7 @@ html[data-tl-appearance="jeran-light"]{--muscle-primary:var(--lime);--muscle-out
 html[data-tl-appearance="forest"]{--muscle-primary:var(--lime);--muscle-outline-primary:#B4CC98}
 html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-primary:#364A28}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.40'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.41'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -5325,7 +5325,7 @@ function tlSyncFavicon(){
 // Pågående utkast skapade före en regeländring får rätt sidindelning för sin variant (påverkar aldrig sparade pass).
 function tlSyncDraftSides(){const a=d();if(!a||!Array.isArray(a.entries))return;for(const e of a.entries){if(!e||!FAM[e.fid])continue;const want=tlSided(e.fid,e.variant);if(!!e.sides!==want){e.sides=want;}}}
 // Info and help panels close when the tab changes; panels belonging to the workout (workout-*, bs-set/load/freeze, help:<entry>) keep their state.
-function tlCloseInfoPanels(){for(const k of [...uxDisclosure.keys()])if(/^(home-info|plan:|history-|help:(catalog|chaintable|datacheck))/.test(k))uxDisclosure.delete(k);}
+function tlCloseInfoPanels(){for(const k of [...uxDisclosure.keys()])if(/^(home-info|plan:|history-|help:(catalog|chaintable|datacheck))/.test(k))uxDisclosure.delete(k);tlMovementSelected='all';tlMuscleView='front';}
 let tlLastTab=null;
 function render(){tlSyncDraftSides();if(tab!==tlLastTab){tlLastTab=tab;tlCloseInfoPanels();try{window.scrollTo(0,0);}catch(_){}}document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
 function entryById(eid){return (tab==='historyEdit'?ed():d())?.entries.find(e=>e.id===eid)}
