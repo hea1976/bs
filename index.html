@@ -1537,7 +1537,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.33'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.34'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2893,7 +2893,7 @@ function bsPauseWorkout(leave=false){
 function bsResumeTraining(){
  const a=d();if(!bsPaused(a))return;
  a.timeTracking.runningSince=now();
- save();render();toast('Passet återupptaget. Träningstiden räknar igen.');
+ save();render();tlWorkoutGoto();requestAnimationFrame(()=>{if(tab==='workout'&&!bsPaused(d()))tlWorkoutGoto();});toast('Passet återupptaget. Träningstiden räknar igen.');
 }
 function bsBlocksMarkup(s){
  const blocks=s?.timeTracking?.blocks;
