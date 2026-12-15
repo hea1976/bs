@@ -1528,7 +1528,7 @@ html[data-tl-appearance="linen"] .bs-chain-row[data-chain="flexion"] .bs-chain-t
 html[data-tl-appearance="linen"] .bs-chain-row[data-chain="lateral"] .bs-chain-track{background:color-mix(in srgb,var(--ch-lateral) 26%,var(--higher))}
 /* THEMES-END */
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.36'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.37'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -4999,16 +4999,16 @@ function tlR29VisualMarkup(key,highlighted){
    IMPORTANT: do NOT derive whole-chain profiles from individual exercises. */
 const TL_BS_SOURCE_CHAIN_AREAS=Object.freeze({
  push:Object.freeze({
-  front:Object.freeze(['upper_chest','chest','anterior_deltoid','lateral_deltoid','forearms']),
+  front:Object.freeze(['upper_chest','chest','anterior_deltoid','lateral_deltoid','serratus','forearms']),
   back:Object.freeze(['triceps','forearms'])
  }),
  pull:Object.freeze({
   front:Object.freeze(['biceps','forearms']),
-  back:Object.freeze(['trapezius','lats','lateral_deltoid','posterior_deltoid','forearms'])
+  back:Object.freeze(['trapezius','lats','lateral_deltoid','posterior_deltoid','rotator_cuff','forearms'])
  }),
  squat:Object.freeze({
-  front:Object.freeze(['hip_flexors','quads','adductors','tibialis_anterior','lateral_lower_leg']),
-  back:Object.freeze(['glutes','hamstrings','calves'])
+  front:Object.freeze(['hip_flexors','quads','adductors','tibialis_anterior','lateral_lower_leg','outer_hip']),
+  back:Object.freeze(['glutes','outer_hip','hamstrings','calves'])
  }),
  extension:Object.freeze({
   front:Object.freeze([]),
@@ -5016,11 +5016,11 @@ const TL_BS_SOURCE_CHAIN_AREAS=Object.freeze({
  }),
  flexion:Object.freeze({
   front:Object.freeze(['abs','obliques','hip_flexors','quads','adductors','tibialis_anterior','lateral_lower_leg']),
-  back:Object.freeze([])
+  back:Object.freeze(['glutes'])
  }),
  lateral:Object.freeze({
-  front:Object.freeze(['serratus','obliques','adductors']),
-  back:Object.freeze(['neck','lats','lower_back'])
+  front:Object.freeze(['serratus','obliques','adductors','outer_hip']),
+  back:Object.freeze(['neck','lats','lower_back','outer_hip'])
  })
 });
 const TL_R29_VALID_REGIONS=Object.freeze(new Set([
